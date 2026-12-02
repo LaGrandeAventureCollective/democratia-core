@@ -22,12 +22,18 @@ module ::DemocratiaCore
     def update
       step = Integer(params[:step].to_s, exception: false)
 
-      if step.nil? || step.negative?
-        return render json: { error: "Invalid step" }, status: 422
-      end
+      current_user.with_lock do
+        current_step = current_user.custom_fields[
+          "democratia_onboarding_step"
+        ].to_i
 
-      current_user.custom_fields["democratia_onboarding_step"] = step
-      current_user.save_custom_fields
+        if step.nil? || step.negative? || step > 4 || step > current_step + 1 || step < current_step
+          return render json: { error: "Invalid step" }, status: 422
+        end
+
+        current_user.custom_fields["democratia_onboarding_step"] = step
+        current_user.save_custom_fields
+      end
 
       render json: { onboarding_step: step }
     end

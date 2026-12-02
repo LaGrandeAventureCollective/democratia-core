@@ -1,9 +1,7 @@
-export default <template>
-  <div class="container democratia-onboarding">
-    <h1>Bienvenue dans La Grande Aventure Collective</h1>
+import DemocratiaOnboarding from "../../components/democratia-onboarding";
 
-    <p>
-      Le parcours d'accueil de Democratia Core est chargé avec succès.
-    </p>
+export default <template>
+  <div class="container">
+    <DemocratiaOnboarding @progress={{@model}} />
   </div>
 </template>;
