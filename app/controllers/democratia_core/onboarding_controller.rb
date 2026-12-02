@@ -13,7 +13,23 @@ module ::DemocratiaCore
         onboarding_completed: current_user.custom_fields[
           "democratia_onboarding_completed"
         ] == true,
+        onboarding_step: current_user.custom_fields[
+          "democratia_onboarding_step"
+        ].to_i,
       }
+    end
+
+    def update
+      step = Integer(params[:step].to_s, exception: false)
+
+      if step.nil? || step.negative?
+        return render json: { error: "Invalid step" }, status: 422
+      end
+
+      current_user.custom_fields["democratia_onboarding_step"] = step
+      current_user.save_custom_fields
+
+      render json: { onboarding_step: step }
     end
   end
 end

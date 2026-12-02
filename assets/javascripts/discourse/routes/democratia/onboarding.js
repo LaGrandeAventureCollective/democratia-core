@@ -1,3 +1,8 @@
+import { ajax } from "discourse/lib/ajax";
 import DiscourseRoute from "discourse/routes/discourse";
 
-export default class DemocratiaOnboardingRoute extends DiscourseRoute {}
+export default class DemocratiaOnboardingRoute extends DiscourseRoute {
+  model() {
+    return ajax("/democratia/onboarding/status");
+  }
+}
