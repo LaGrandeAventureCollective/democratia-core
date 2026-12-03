@@ -9,8 +9,8 @@ export default class DemocratiaOnboarding extends Component {
   @tracked saving = false;
   @tracked error = false;
 
-  get savingOrFinished() {
-    return this.saving || this.step >= 4;
+  get buttonLabel() {
+    return this.step >= 4 ? "Terminer le parcours" : "Étape suivante";
   }
 
   @action
@@ -23,6 +23,15 @@ export default class DemocratiaOnboarding extends Component {
     this.error = false;
 
     try {
+      if (this.step >= 4) {
+        await ajax("/democratia/onboarding/complete", {
+          type: "PUT",
+        });
+
+        window.location.assign("/");
+        return;
+      }
+
       const result = await ajax("/democratia/onboarding/progress", {
         type: "PUT",
         data: { step: this.step + 1 },
@@ -49,10 +58,10 @@ export default class DemocratiaOnboarding extends Component {
       <button
         type="button"
         class="btn btn-primary"
-        disabled={{this.savingOrFinished}}
+        disabled={{this.saving}}
         {{on "click" this.nextStep}}
       >
-        Étape suivante
+        {{this.buttonLabel}}
       </button>
     </div>
   </template>
